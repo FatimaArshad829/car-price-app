@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Used car price estimator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="intro">
+      <h1>What is this car worth?</h1>
+      <p>Pick one of six popular Pakistani cars and get an estimated asking price, based on OLX ads.</p>
+    </header>
+
+    <div class="grid">
+      <form id="car-form" class="card" novalidate>
+        <div class="field">
+          <label for="model">Car</label>
+          <select id="model" name="model" required disabled><option>Loading cars…</option></select>
+        </div>
+
+        <fieldset class="field">
+          <legend>Fuel</legend>
+          <div class="seg">
+            <input type="radio" id="fuel-petrol" name="fuel" value="Petrol" checked>
+            <label for="fuel-petrol">Petrol</label>
+            <input type="radio" id="fuel-cng" name="fuel" value="CNG">
+            <label for="fuel-cng">CNG</label>
+          </div>
+        </fieldset>
+
+        <div class="row">
+          <div class="field">
+            <label for="year">Model year</label>
+            <input id="year" name="year" type="number" inputmode="numeric" value="2014" required>
+            <small id="year-hint" class="hint"></small>
+          </div>
+          <div class="field">
+            <label for="km">Mileage (km)</label>
+            <input id="km" name="km" type="number" inputmode="numeric" value="85000" step="1000" required>
+            <small id="km-hint" class="hint"></small>
+          </div>
+        </div>
+
+        <p id="form-error" class="error" role="alert" hidden></p>
+        <button id="submit" type="submit" disabled>Get estimate</button>
+      </form>
+
+      <section id="result" class="result" aria-live="polite">
+        <div class="empty">
+          <p class="empty-title">Your estimate appears here</p>
+          <p>Fill in the car details and press <strong>Get estimate</strong>.</p>
+        </div>
+      </section>
+    </div>
+
+    <footer class="foot">
+      <p id="accuracy">Linear Regression model from ML Lab 06.</p>
+    </footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

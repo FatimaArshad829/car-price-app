@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "app.py": {
+      "excludeFiles": "{data/**,training/**,backend/tests/**,public/**,**/__pycache__/**}"
+    }
+  }
+}

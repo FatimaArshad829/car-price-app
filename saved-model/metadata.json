@@ -1,0 +1,19 @@
+{
+  "name": "used-car-price-linear-regression",
+  "saved_on": "2026-12-09",
+  "source_data": "pakistan_used_cars_clean.csv (OLX Pakistan, cleaned)",
+  "lab": "CS-3105 ML Lab 06 -> Lab 07",
+  "features": [
+    "Age",
+    "KM_k",
+    "CNG",
+    "Model"
+  ],
+  "target": "Price_lakh (1 lakh = 100,000 PKR)",
+  "rows_used": 3828,
+  "split": "80/20, random_state=42",
+  "versions": {
+    "scikit-learn": "1.9.1",
+    "pandas": "3.0.6"
+  }
+}
