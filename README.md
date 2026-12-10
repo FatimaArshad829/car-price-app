@@ -12,7 +12,7 @@ Linear Regression model (Lab 06) → saved with `joblib` → served by **FastAPI
 ![Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-000000?logo=vercel&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-8%20passing-2ea44f)
 
-### 🔗 [Live demo → YOUR-VERCEL-LINK-HERE](https://YOUR-VERCEL-LINK-HERE)
+### 🔗 [Live demo → YOUR-VERCEL-LINK-HERE](https://car-price-app-dusky.vercel.app/)
 
 </div>
 
