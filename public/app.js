@@ -55,6 +55,7 @@ function showResult(r) {
   result.innerHTML = `
     <div class="plate"><p class="label">${esc(car)}</p><p class="price" id="price">${pkr(r.estimate)}</p>
       <p class="lakh">taqreeban ${r.estimate_lakh.toFixed(2)} lakh</p></div>
+    <p class="era">ⓘ 2020 ke OLX ads par based andaza. Aaj ki asli qeemat is se zyada ho sakti hai.</p>
     <div class="detail"><h3>Mumkin range</h3>
       <div class="bar" aria-hidden="true"><span></span><i></i></div>
       <div class="nums"><span>${pkr(r.range_low)}</span><span>${pkr(r.range_high)}</span></div>
