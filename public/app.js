@@ -1,4 +1,4 @@
-// Talks to the FastAPI service: GET /options fills the form, POST /predict returns the estimate.
+// Website <-> FastAPI: GET /options fills the form, POST /predict returns the estimate.
 const $ = (id) => document.getElementById(id);
 const form = $("car-form"), result = $("result"), submit = $("submit"), formError = $("form-error");
 let opts = null;
@@ -6,87 +6,85 @@ let opts = null;
 const pkr = (n) => "PKR " + Number(n).toLocaleString("en-PK");
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+const SEDAN = '<svg viewBox="0 0 44 22" fill="currentColor" aria-hidden="true"><path d="M2 15c0-3 1-4 4-5l6-5c1-1 3-2 5-2h10c2 0 4 1 5 2l5 5c3 1 5 2 5 4v2H2z"/><circle cx="12" cy="17" r="4" fill="#fff" stroke="currentColor" stroke-width="2.5"/><circle cx="34" cy="17" r="4" fill="#fff" stroke="currentColor" stroke-width="2.5"/></svg>';
+const HATCH = '<svg viewBox="0 0 44 22" fill="currentColor" aria-hidden="true"><path d="M3 15c0-3 1-4 4-5l5-5c1-1 3-2 5-2h8c3 0 5 1 6 3l5 5c2 1 4 2 4 4v2H3z"/><circle cx="13" cy="17" r="4" fill="#fff" stroke="currentColor" stroke-width="2.5"/><circle cx="33" cy="17" r="4" fill="#fff" stroke="currentColor" stroke-width="2.5"/></svg>';
+const KIND = { "Alto": ["Hatchback", HATCH], "Mehran VXR": ["Hatchback", HATCH], "Cultus VXR": ["Hatchback", HATCH],
+               "City IVTEC": ["Sedan", SEDAN], "Civic": ["Sedan", SEDAN], "Corolla GLI": ["Sedan", SEDAN] };
+
+function syncOutputs() {
+  $("year-out").textContent = $("year").value;
+  $("km-out").textContent = Number($("km").value).toLocaleString("en-PK") + " km";
+}
+
 async function loadOptions() {
   try {
     const res = await fetch("/options");
     if (!res.ok) throw new Error("options " + res.status);
     opts = await res.json();
-    const sel = $("model");
-    sel.innerHTML = opts.models.map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
-    sel.disabled = false;
+    $("cars").innerHTML = opts.models.map((m, i) => {
+      const [kind, icon] = KIND[m] || ["Car", HATCH];
+      return `<div class="car"><input type="radio" name="model" id="m${i}" value="${esc(m)}"${i === 0 ? " checked" : ""}>
+        <label for="m${i}">${icon}<b>${esc(m)}</b><small>${kind}</small></label></div>`;
+    }).join("");
     $("year").min = opts.year_min; $("year").max = opts.year_max;
     $("km").min = opts.km_min; $("km").max = opts.km_max;
-    $("year-hint").textContent = `${opts.year_min} to ${opts.year_max}`;
-    $("km-hint").textContent = `${opts.km_min.toLocaleString()} to ${opts.km_max.toLocaleString()} km`;
+    syncOutputs();
     $("accuracy").textContent =
-      `Typical error is about ±${opts.typical_error_lakh.toFixed(2)} lakh (test MAE), R² ${opts.test_r2}. ` +
-      `Linear Regression model from ML Lab 06. Estimates are guides, not offers.`;
+      `Aam taur par andaza taqreeban ±${opts.typical_error_lakh.toFixed(2)} lakh ghalat ho sakta hai (test MAE), R² ${opts.test_r2}. ` +
+      `Yeh sirf rehnumai hai, asli qeemat nahi.`;
     submit.disabled = false;
   } catch (e) {
+    $("cars").innerHTML = "";
     formError.hidden = false;
-    formError.textContent = "Could not load the car list. Check that the API is running, then reload this page.";
+    formError.textContent = "Cars ki list load nahi hui. Page reload karo; agar phir bhi na ho to API chal nahi rahi.";
   }
 }
 
-function validate() {
-  const year = Number($("year").value), km = Number($("km").value);
-  if (!Number.isInteger(year) || year < opts.year_min || year > opts.year_max)
-    return `Model year must be between ${opts.year_min} and ${opts.year_max}.`;
-  if (!Number.isFinite(km) || km < opts.km_min || km > opts.km_max)
-    return `Mileage must be between ${opts.km_min.toLocaleString()} and ${opts.km_max.toLocaleString()} km.`;
-  return null;
+function countUp(el, to) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = pkr(to); return; }
+  const t0 = performance.now(), dur = 700;
+  (function step(t) {
+    const p = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = pkr(Math.round(to * e));
+    if (p < 1) requestAnimationFrame(step);
+  })(t0);
 }
 
 function showResult(r) {
-  const car = `${$("model").value} · ${$("year").value} · ${Number($("km").value).toLocaleString()} km · ${form.fuel.value}`;
-  const span = r.range_high - r.range_low;
+  const car = `${form.model.value} · ${$("year").value} · ${Number($("km").value).toLocaleString("en-PK")} km · ${form.fuel.value}`;
   result.innerHTML = `
-    <div class="plate">
-      <p class="label">${esc(car)}</p>
-      <p class="price">${pkr(r.estimate)}</p>
-      <p class="lakh">about ${r.estimate_lakh.toFixed(2)} lakh</p>
-    </div>
-    <div class="detail">
-      <h2>Likely range</h2>
-      <div class="range-bar" aria-hidden="true"><span></span></div>
-      <div class="range-nums"><span>${pkr(r.range_low)}</span><span>${pkr(r.range_high)}</span></div>
-      <p>Past predictions on unseen cars were off by about ${r.typical_error_lakh.toFixed(2)} lakh on average, so the real asking price can be higher or lower.</p>
-    </div>
-    ${r.warning ? `<div class="warning" role="note"><strong>Be careful with this one.</strong> ${esc(r.warning)}</div>` : ""}`;
+    <div class="plate"><p class="label">${esc(car)}</p><p class="price" id="price">${pkr(r.estimate)}</p>
+      <p class="lakh">taqreeban ${r.estimate_lakh.toFixed(2)} lakh</p></div>
+    <div class="detail"><h3>Mumkin range</h3>
+      <div class="bar" aria-hidden="true"><span></span><i></i></div>
+      <div class="nums"><span>${pkr(r.range_low)}</span><span>${pkr(r.range_high)}</span></div>
+      <p>Pehle na dekhi gayi gaariyon par model ka andaza average ${r.typical_error_lakh.toFixed(2)} lakh se ghalat nikla, isliye asli qeemat is se oopar neeche ho sakti hai.</p></div>
+    ${r.warning ? `<div class="warning" role="note"><strong>Ehtiyat:</strong> ${esc(r.warning)}</div>` : ""}`;
+  countUp($("price"), r.estimate);
 }
+
+form.addEventListener("input", (e) => { if (e.target.type === "range") syncOutputs(); });
 
 form.addEventListener("submit", async (ev) => {
   ev.preventDefault();
   formError.hidden = true;
-  const problem = validate();
-  if (problem) { formError.textContent = problem; formError.hidden = false; return; }
-
   submit.disabled = true;
-  submit.innerHTML = '<span class="spinner"></span>Estimating…';
+  submit.innerHTML = '<span class="spinner"></span>Hisab ho raha hai…';
   try {
     const res = await fetch("/predict", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: $("model").value,
-        year: Number($("year").value),
-        km: Number($("km").value),
-        fuel: form.fuel.value,
-      }),
+      body: JSON.stringify({ model: form.model.value, year: Number($("year").value), km: Number($("km").value), fuel: form.fuel.value }),
     });
-    if (res.status === 422) {
-      const d = await res.json();
-      const first = d.detail && d.detail[0];
-      throw new Error(first ? `Please check "${first.loc[first.loc.length - 1]}": ${first.msg}.` : "Please check the car details.");
-    }
-    if (!res.ok) throw new Error("The estimate service had a problem. Please try again in a moment.");
+    if (res.status === 422) throw new Error("Car ki details check karo (year 2005-2018, mileage 1,000-300,000 km).");
+    if (!res.ok) throw new Error("Service mein masla aaya. Thori der baad dobara try karo.");
     showResult(await res.json());
   } catch (e) {
-    formError.textContent = e.message || "Could not reach the service. Check your connection and try again.";
+    formError.textContent = e.message || "Service tak pahunch nahi paye. Internet check karo.";
     formError.hidden = false;
   } finally {
     submit.disabled = false;
-    submit.textContent = "Get estimate";
+    submit.textContent = "Qeemat maloom karo";
   }
 });
 

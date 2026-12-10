@@ -3,64 +3,61 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Used car price estimator</title>
+  <title>Gaari ki qeemat | Used car price estimator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+  <header class="hero">
+    <div class="hero-in">
+      <p class="tag">Machine Learning · Lab 07</p>
+      <h1>Apni gaari ki<br>sahi qeemat jano</h1>
+      <p class="sub">Car chuno, year aur mileage batao. Model OLX Pakistan ke hazaron ads se seekh kar asking price ka andaza lagata hai.</p>
+      <svg class="road" viewBox="0 0 600 60" aria-hidden="true"><path d="M0 52h600" stroke="currentColor" stroke-width="2" stroke-dasharray="14 12" opacity=".35"/><g transform="translate(40 8)" fill="currentColor"><path d="M2 34c0-6 3-9 8-10l14-12c3-3 7-4 12-4h30c5 0 9 2 12 5l10 11c7 1 12 3 12 9v3H2z"/><circle cx="26" cy="40" r="8" fill="#0b3d31" stroke="currentColor" stroke-width="4"/><circle cx="88" cy="40" r="8" fill="#0b3d31" stroke="currentColor" stroke-width="4"/></g></svg>
+    </div>
+  </header>
+
   <main class="shell">
-    <header class="intro">
-      <h1>What is this car worth?</h1>
-      <p>Pick one of six popular Pakistani cars and get an estimated asking price, based on OLX ads.</p>
-    </header>
+    <form id="car-form" class="panel" novalidate>
+      <section>
+        <h2><span class="n">1</span> Car chuno</h2>
+        <div id="cars" class="cars" role="radiogroup" aria-label="Car model"><p class="muted">Cars load ho rahi hain…</p></div>
+      </section>
 
-    <div class="grid">
-      <form id="car-form" class="card" novalidate>
-        <div class="field">
-          <label for="model">Car</label>
-          <select id="model" name="model" required disabled><option>Loading cars…</option></select>
-        </div>
-
-        <fieldset class="field">
-          <legend>Fuel</legend>
-          <div class="seg">
-            <input type="radio" id="fuel-petrol" name="fuel" value="Petrol" checked>
-            <label for="fuel-petrol">Petrol</label>
-            <input type="radio" id="fuel-cng" name="fuel" value="CNG">
-            <label for="fuel-cng">CNG</label>
-          </div>
-        </fieldset>
-
-        <div class="row">
-          <div class="field">
-            <label for="year">Model year</label>
-            <input id="year" name="year" type="number" inputmode="numeric" value="2014" required>
-            <small id="year-hint" class="hint"></small>
-          </div>
-          <div class="field">
-            <label for="km">Mileage (km)</label>
-            <input id="km" name="km" type="number" inputmode="numeric" value="85000" step="1000" required>
-            <small id="km-hint" class="hint"></small>
-          </div>
-        </div>
-
-        <p id="form-error" class="error" role="alert" hidden></p>
-        <button id="submit" type="submit" disabled>Get estimate</button>
-      </form>
-
-      <section id="result" class="result" aria-live="polite">
-        <div class="empty">
-          <p class="empty-title">Your estimate appears here</p>
-          <p>Fill in the car details and press <strong>Get estimate</strong>.</p>
+      <section>
+        <h2><span class="n">2</span> Fuel</h2>
+        <div class="seg">
+          <input type="radio" id="fuel-petrol" name="fuel" value="Petrol" checked><label for="fuel-petrol">Petrol</label>
+          <input type="radio" id="fuel-cng" name="fuel" value="CNG"><label for="fuel-cng">CNG</label>
         </div>
       </section>
-    </div>
 
-    <footer class="foot">
-      <p id="accuracy">Linear Regression model from ML Lab 06.</p>
-    </footer>
+      <section>
+        <h2><span class="n">3</span> Year aur mileage</h2>
+        <div class="slider">
+          <div class="slider-top"><label for="year">Model year</label><output id="year-out">2014</output></div>
+          <input id="year" name="year" type="range" min="2005" max="2018" value="2014">
+        </div>
+        <div class="slider">
+          <div class="slider-top"><label for="km">Chali hui mileage</label><output id="km-out">85,000 km</output></div>
+          <input id="km" name="km" type="range" min="1000" max="300000" step="1000" value="85000">
+        </div>
+      </section>
+
+      <p id="form-error" class="error" role="alert" hidden></p>
+      <button id="submit" type="submit" disabled>Qeemat maloom karo</button>
+    </form>
+
+    <section id="result" class="result" aria-live="polite">
+      <div class="empty">
+        <p class="empty-title">Aapka andaza yahan aayega</p>
+        <p>Car chun kar <strong>Qeemat maloom karo</strong> dabao.</p>
+      </div>
+    </section>
+
+    <p id="accuracy" class="foot">Linear Regression model, ML Lab 06.</p>
   </main>
   <script src="/app.js"></script>
 </body>
