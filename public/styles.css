@@ -59,3 +59,5 @@ button:focus-visible{outline:3px solid var(--g2);outline-offset:3px}
 @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
 @media (max-width:800px){.shell{grid-template-columns:1fr}.result{position:static}.hero{padding-bottom:4.5rem}}
 @media (prefers-reduced-motion:reduce){.plate,.spinner{animation:none}}
+
+.notice{grid-column:1/-1;background:var(--warn-bg);color:var(--warn);border-left:5px solid #e0a100;border-radius:12px;padding:.8rem 1rem;font-size:.93rem}
