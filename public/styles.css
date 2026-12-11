@@ -64,3 +64,8 @@ button:focus-visible{outline:3px solid var(--g2);outline-offset:3px}
 .tag.soft{background:rgba(255,255,255,.14);border-color:transparent}
 .era{margin:.6rem 0 0;font-size:.82rem;color:var(--muted)}
 .empty .era{margin-top:.8rem}
+
+/* Only the yellow car moves, left to right */
+.road .car{animation:drive 8s linear infinite}
+@keyframes drive{from{transform:translateX(-180px)}to{transform:translateX(600px)}}
+@media (prefers-reduced-motion:reduce){.road .car{animation:none}}
