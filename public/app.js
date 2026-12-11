@@ -90,3 +90,43 @@ form.addEventListener("submit", async (ev) => {
 });
 
 loadOptions();
+
+// ---- HORN: the yellow car honks (sound is made in the browser, no audio file) ----
+// Browsers block sound until the visitor clicks/taps/presses a key once, so the horn starts after that.
+let audioCtx = null, soundUnlocked = false;
+function getCtx() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!audioCtx) audioCtx = new AC();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function honk() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const t0 = ctx.currentTime + 0.02;
+  const filter = ctx.createBiquadFilter();
+  filter.type = "lowpass"; filter.frequency.value = 1600;
+  filter.connect(ctx.destination);
+  [0, 0.3].forEach((offset) => {                 // two short beeps: pip-pip
+    [440, 554].forEach((freq) => {               // two notes together, like a real car horn
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = "sawtooth"; osc.frequency.value = freq;
+      const s = t0 + offset;
+      gain.gain.setValueAtTime(0.0001, s);
+      gain.gain.exponentialRampToValueAtTime(0.09, s + 0.02);
+      gain.gain.setValueAtTime(0.09, s + 0.18);
+      gain.gain.exponentialRampToValueAtTime(0.0001, s + 0.24);
+      osc.connect(gain); gain.connect(filter);
+      osc.start(s); osc.stop(s + 0.26);
+    });
+  });
+}
+function unlockSound() { soundUnlocked = true; getCtx(); }
+["pointerdown", "keydown", "touchstart"].forEach((ev) => window.addEventListener(ev, unlockSound, { once: true }));
+
+const roadCar = document.querySelector(".road .car");
+if (roadCar) {
+  roadCar.addEventListener("click", honk);                                   // click the car to honk
+  roadCar.addEventListener("animationiteration", () => { if (soundUnlocked) honk(); });  // honk each time it drives in
+}

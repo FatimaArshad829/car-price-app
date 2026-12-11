@@ -69,3 +69,4 @@ button:focus-visible{outline:3px solid var(--g2);outline-offset:3px}
 .road .car{animation:drive 8s linear infinite}
 @keyframes drive{from{transform:translateX(-180px)}to{transform:translateX(600px)}}
 @media (prefers-reduced-motion:reduce){.road .car{animation:none}}
+.road .car{cursor:pointer}
