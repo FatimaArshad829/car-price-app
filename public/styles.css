@@ -70,9 +70,3 @@ button:focus-visible{outline:3px solid var(--g2);outline-offset:3px}
 @keyframes drive{from{transform:translateX(-180px)}to{transform:translateX(600px)}}
 @media (prefers-reduced-motion:reduce){.road .car{animation:none}}
 .road .car{cursor:pointer}
-.today{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--g2);border-radius:16px;padding:1.1rem 1.25rem;margin-top:1rem}
-.today h3{margin:0 0 .3rem;font-size:1rem}
-.approx{font-size:.72rem;font-weight:700;background:#e6f3ee;color:var(--g1);border-radius:99px;padding:.1rem .55rem;margin-left:.3rem;vertical-align:2px}
-.today-price{margin:0 0 .8rem;font-size:1.45rem;font-weight:800;color:var(--g1);font-variant-numeric:tabular-nums}
-.today .slider{margin-bottom:.4rem}
-.today-note{margin:.4rem 0 0;color:var(--muted);font-size:.84rem}
