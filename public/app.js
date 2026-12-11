@@ -54,14 +54,32 @@ function showResult(r) {
   const car = `${form.model.value} · ${$("year").value} · ${Number($("km").value).toLocaleString("en-PK")} km · ${form.fuel.value}`;
   result.innerHTML = `
     <div class="plate"><p class="label">${esc(car)}</p><p class="price" id="price">${pkr(r.estimate)}</p>
-      <p class="lakh">taqreeban ${r.estimate_lakh.toFixed(2)} lakh</p></div>
+      <p class="lakh">taqreeban ${r.estimate_lakh.toFixed(2)} lakh · 2020 ke data ke hisab se</p></div>
     <p class="era">ⓘ 2020 ke OLX ads par based andaza. Aaj ki asli qeemat is se zyada ho sakti hai.</p>
+    <div class="today">
+      <h3>Aaj ke bazar ke hisab se <span class="approx">andaza</span></h3>
+      <p class="today-price" id="today-price"></p>
+      <div class="slider">
+        <div class="slider-top"><label for="infl">2020 se ab tak qeemat mein izafa</label><output id="infl-out">50%</output></div>
+        <input id="infl" type="range" min="0" max="100" step="5" value="50">
+      </div>
+      <p class="today-note">Yeh model ka hissa nahi, mehngai ka alag se lagaya gaya andaza hai. Kai reports mein alag alag gaariyon ki used qeemat 2020 ke baad taqreeban 25% se 75% tak barhi batayi gayi hai, isliye slider apne hisab se badal sakte ho.</p>
+    </div>
     <div class="detail"><h3>Mumkin range</h3>
       <div class="bar" aria-hidden="true"><span></span><i></i></div>
       <div class="nums"><span>${pkr(r.range_low)}</span><span>${pkr(r.range_high)}</span></div>
       <p>Pehle na dekhi gayi gaariyon par model ka andaza average ${r.typical_error_lakh.toFixed(2)} lakh se ghalat nikla, isliye asli qeemat is se oopar neeche ho sakti hai.</p></div>
     ${r.warning ? `<div class="warning" role="note"><strong>Ehtiyat:</strong> ${esc(r.warning)}</div>` : ""}`;
   countUp($("price"), r.estimate);
+  const infl = $("infl");
+  const showToday = () => {
+    const pct = Number(infl.value);
+    $("infl-out").textContent = pct + "%";
+    const v = Math.round(r.estimate * (1 + pct / 100));
+    $("today-price").textContent = pkr(v) + "  (taqreeban " + (v / 100000).toFixed(2) + " lakh)";
+  };
+  infl.addEventListener("input", showToday);
+  showToday();
 }
 
 form.addEventListener("input", (e) => { if (e.target.type === "range") syncOutputs(); });
